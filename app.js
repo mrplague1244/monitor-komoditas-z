@@ -358,7 +358,10 @@ function renderChart() {
           }
         }
       },
-      scales: { y: { grace: '10%', ticks: { callback: (v) => rupiah(v) } } }
+      scales: {
+        x: { ticks: { maxTicksLimit: 6, maxRotation: 0 } },
+        y: { grace: '10%', ticks: { maxTicksLimit: 6, callback: (v) => rupiah(v) } }
+      }
     }
   });
 }
@@ -377,6 +380,7 @@ function bindEvents() {
     if (!tab) return;
     state.region = tab.dataset.region;
     document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-pressed', t === tab));
+    tab.scrollIntoView?.({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     renderCards();
     renderChart();
   });
