@@ -44,7 +44,7 @@ AI_MODEL = (os.getenv("AI_MODEL") or "gemini-3.5-flash-lite").strip()
 DATA_SOURCE_MODE = (os.getenv("DATA_SOURCE_MODE") or "auto").strip().lower()
 BAPANAS_API_URL = (
     os.getenv("BAPANAS_API_URL")
-    or "https://panelharga.badanpangan.go.id/api/front/harga-pangan-informasi"
+    or "https://api-panelhargav2.badanpangan.go.id/api/front/harga-pangan-informasi"
 ).strip()
 HTML_SOURCE_URL = (os.getenv("HTML_SOURCE_URL") or "").strip()
 
@@ -54,63 +54,71 @@ USER_AGENT = (
 )
 
 # 8 komoditas utama yang wajib cocok dengan data/prices.json
+# bapanas_id mengacu pada ID resmi API Panel Harga Bapanas v2 (level_harga_id=3 / konsumen)
 COMMODITIES: list[dict[str, Any]] = [
     {
         "id": "beras-medium",
         "name": "Beras Medium",
         "unit": "kg",
+        "bapanas_id": 28,
         "aliases": ["beras medium"],
     },
     {
         "id": "beras-premium",
         "name": "Beras Premium",
         "unit": "kg",
+        "bapanas_id": 27,
         "aliases": ["beras premium"],
     },
     {
         "id": "cabai-rawit-merah",
         "name": "Cabai Rawit Merah",
         "unit": "kg",
+        "bapanas_id": 33,
         "aliases": ["cabai rawit merah", "cabe rawit merah"],
     },
     {
         "id": "bawang-merah",
         "name": "Bawang Merah",
         "unit": "kg",
+        "bapanas_id": 30,
         "aliases": ["bawang merah"],
     },
     {
         "id": "telur-ayam-ras",
         "name": "Telur Ayam Ras",
         "unit": "kg",
+        "bapanas_id": 36,
         "aliases": ["telur ayam ras"],
     },
     {
         "id": "daging-ayam-ras",
         "name": "Daging Ayam Ras",
         "unit": "kg",
+        "bapanas_id": 35,
         "aliases": ["daging ayam ras"],
     },
     {
         "id": "minyak-goreng",
         "name": "Minyak Goreng",
         "unit": "liter",
+        "bapanas_id": 101,  # Minyak Goreng Curah (38 = Kemasan, 127 = Minyakita)
         "aliases": [
+            "minyak goreng curah",
             "minyak goreng",
             "minyak goreng kemasan sederhana",
-            "minyak goreng curah",
         ],
     },
     {
         "id": "gula-pasir",
         "name": "Gula Pasir",
         "unit": "kg",
+        "bapanas_id": 37,  # Gula Konsumsi
         "aliases": ["gula konsumsi", "gula pasir"],
     },
 ]
 
-# 5 provinsi di Jawa (kode province_id mengikuti pemetaan Kemendagri/Bapanas)
-# Sesuaikan bapanas_province_id apabila endpoint resmi memakai ID berbeda.
+# 5 provinsi di Jawa (kode province_id sesuai /api/provinces Bapanas v2)
 REGIONS: dict[str, dict[str, Any]] = {
     "dki-jakarta": {"name": "DKI Jakarta", "bapanas_province_id": 11},
     "jawa-barat": {"name": "Jawa Barat", "bapanas_province_id": 12},
@@ -120,6 +128,7 @@ REGIONS: dict[str, dict[str, Any]] = {
 }
 
 COMMODITY_BY_ID = {c["id"]: c for c in COMMODITIES}
+COMMODITY_ID_BY_BAPANAS_ID = {c["bapanas_id"]: c["id"] for c in COMMODITIES}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -245,8 +254,8 @@ def create_session() -> requests.Session:
     return session
 
 
-def extract_bapanas_rows(payload: Any) -> dict[str, int]:
-    """Ekstrak {commodity_id: price} dari payload JSON gaya Panel Harga Bapanas."""
+def extract_bapanas_rows_with_prev(payload: Any) -> tuple[dict[str, int], dict[str, int]]:
+    """Ekstrak ({commodity_id: today}, {commodity_id: yesterday}) dari API Bapanas v2."""
     rows: list[Any] = []
     if isinstance(payload, dict):
         data = payload.get("data")
@@ -261,19 +270,35 @@ def extract_bapanas_rows(payload: Any) -> dict[str, int]:
     elif isinstance(payload, list):
         rows = payload
 
-    extracted: dict[str, int] = {}
+    has_bapanas_ids = any(
+        isinstance(row, dict)
+        and isinstance(row.get("id"), int)
+        and row.get("id") in COMMODITY_ID_BY_BAPANAS_ID
+        for row in rows
+    )
+
+    today_map: dict[str, int] = {}
+    prev_map: dict[str, int] = {}
     for row in rows:
         if not isinstance(row, dict):
             continue
-        raw_name = (
-            row.get("name")
-            or row.get("komoditas")
-            or row.get("commodity_name")
-            or row.get("nama_komoditas")
-            or ""
-        )
-        cid = match_commodity_id(str(raw_name))
-        if not cid or cid in extracted:
+
+        # Jika payload memakai bapanas_id resmi, cocokkan ketat berdasarkan ID
+        # agar varian lain (mis. Minyak Goreng Kemasan vs Curah) tidak tertukar.
+        raw_id = row.get("id")
+        if has_bapanas_ids:
+            cid = COMMODITY_ID_BY_BAPANAS_ID.get(raw_id) if isinstance(raw_id, int) else None
+        else:
+            raw_name = (
+                row.get("name")
+                or row.get("komoditas")
+                or row.get("commodity_name")
+                or row.get("nama_komoditas")
+                or ""
+            )
+            cid = match_commodity_id(str(raw_name))
+
+        if not cid or cid in today_map:
             continue
 
         raw_price = (
@@ -285,30 +310,40 @@ def extract_bapanas_rows(payload: Any) -> dict[str, int]:
         )
         price = parse_rupiah(raw_price)
         if price:
-            extracted[cid] = price
+            today_map[cid] = price
+            yday_price = parse_rupiah(row.get("yesterday"))
+            if yday_price:
+                prev_map[cid] = yday_price
 
-    return extracted
+    return today_map, prev_map
+
+
+def extract_bapanas_rows(payload: Any) -> dict[str, int]:
+    """Ekstrak {commodity_id: price} dari payload JSON gaya Panel Harga Bapanas."""
+    today_map, _ = extract_bapanas_rows_with_prev(payload)
+    return today_map
 
 
 def fetch_from_bapanas_json(
     session: requests.Session,
     province_id: int | None = None,
     url: str = BAPANAS_API_URL,
-) -> dict[str, int]:
-    """Ambil data harga tingkat konsumen dari endpoint JSON Panel Harga Bapanas.
+) -> tuple[dict[str, int], dict[str, int]]:
+    """Ambil data harga tingkat konsumen (hari ini & kemarin) dari API Bapanas v2.
 
     Parameter `province_id=None` untuk skala Nasional, atau ID provinsi untuk daerah.
     """
     if not url:
-        return {}
+        return {}, {}
 
     params: dict[str, Any] = {
-        "level_harga_id": 3,  # 3 = tingkat konsumen (umumnya pada Bapanas)
         "province_id": province_id if province_id is not None else "",
+        "city_id": "",
+        "level_harga_id": 3,  # 3 = tingkat konsumen
     }
     resp = session.get(url, params=params, timeout=REQUEST_TIMEOUT)
     resp.raise_for_status()
-    return extract_bapanas_rows(resp.json())
+    return extract_bapanas_rows_with_prev(resp.json())
 
 
 def fetch_from_html_portal(session: requests.Session, url: str) -> dict[str, int]:
@@ -515,7 +550,11 @@ def fetch_prices_with_ai_search(
                     scope,
                 )
         except Exception as exc:
-            log.warning("AI Google Search gagal untuk batch %s: %s", list(labels.keys()), exc)
+            msg = str(exc)
+            log.warning("AI Google Search gagal untuk batch %s: %s", list(labels.keys()), msg)
+            if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+                log.warning("Kuota AI Google Search habis (429); melewati batch tersisa.")
+                break
 
     # Deduplikasi sumber sambil menjaga urutan
     unique_sources = list(dict.fromkeys(all_sources))
@@ -526,21 +565,30 @@ def fetch_all_prices(
     existing_data: dict[str, Any],
     ai_client: Any = None,
     now_wib: datetime | None = None,
-) -> tuple[dict[str, int], dict[str, dict[str, int]], bool, list[str]]:
+) -> tuple[
+    dict[str, int],
+    dict[str, dict[str, int]],
+    dict[str, int],
+    dict[str, dict[str, int]],
+    bool,
+    list[str],
+]:
     """Ambil seluruh harga Nasional & 5 provinsi Jawa dengan fallback aman.
 
     Urutan sumber di mode `auto`:
-    1. Endpoint JSON langsung (Panel Harga Bapanas) — short-circuit bila connection timeout.
+    1. Endpoint JSON langsung (API Panel Harga Bapanas v2) — short-circuit bila timeout.
     2. Adapter tabel HTML opsional (`HTML_SOURCE_URL`).
     3. AI Google Search Grounding (`google-genai`) untuk mengisi data yang masih kosong.
     4. Fallback aman ke harga sebelumnya di `data/prices.json`.
 
     Returns:
-        (national_prices, regional_prices, is_mock, notes)
+        (national_prices, regional_prices, live_prev_national, live_prev_regions, is_mock, notes)
     """
     prev_national, prev_regions = build_previous_price_map(existing_data)
     national_prices: dict[str, int] = {}
     regional_prices: dict[str, dict[str, int]] = {slug: {} for slug in REGIONS}
+    live_prev_national: dict[str, int] = {}
+    live_prev_regions: dict[str, dict[str, int]] = {slug: {} for slug in REGIONS}
     notes: list[str] = []
     now_wib = now_wib or datetime.now(WIB)
 
@@ -554,12 +602,14 @@ def fetch_all_prices(
         session = create_session()
         bapanas_reachable = True
 
-        # 1. Coba ambil data Nasional & provinsi dari endpoint JSON (mis. Panel Harga Bapanas)
+        # 1. Coba ambil data Nasional & provinsi dari API JSON Panel Harga Bapanas v2
         if DATA_SOURCE_MODE in ("auto", "bapanas") and BAPANAS_API_URL:
             try:
-                fetched_nat = fetch_from_bapanas_json(session, province_id=None)
+                res = fetch_from_bapanas_json(session, province_id=None)
+                fetched_nat, fetched_nat_prev = res if isinstance(res, tuple) else (res, {})
                 if fetched_nat:
                     national_prices.update(fetched_nat)
+                    live_prev_national.update(fetched_nat_prev)
                     log.info(
                         "Berhasil mengambil %d/%d komoditas Nasional dari Bapanas JSON.",
                         len(fetched_nat),
@@ -582,11 +632,15 @@ def fetch_all_prices(
             if bapanas_reachable:
                 for slug, meta in REGIONS.items():
                     try:
-                        fetched_reg = fetch_from_bapanas_json(
+                        res = fetch_from_bapanas_json(
                             session, province_id=meta["bapanas_province_id"]
+                        )
+                        fetched_reg, fetched_reg_prev = (
+                            res if isinstance(res, tuple) else (res, {})
                         )
                         if fetched_reg:
                             regional_prices[slug].update(fetched_reg)
+                            live_prev_regions[slug].update(fetched_reg_prev)
                             log.info(
                                 "Berhasil mengambil %d/%d komoditas %s dari Bapanas JSON.",
                                 len(fetched_reg),
@@ -680,7 +734,14 @@ def fetch_all_prices(
         expected_total,
         is_mock,
     )
-    return national_prices, regional_prices, is_mock, notes
+    return (
+        national_prices,
+        regional_prices,
+        live_prev_national,
+        live_prev_regions,
+        is_mock,
+        notes,
+    )
 
 
 # -------------------- SANITY CHECK & AI (GOOGLE GENAI) --------------------
@@ -1003,9 +1064,16 @@ def build_updated_payload(
     now_wib: datetime,
     ai_client: Any,
     max_history: int = MAX_HISTORY_DAYS,
+    live_prev_national: dict[str, int] | None = None,
+    live_prev_regions: dict[str, dict[str, int]] | None = None,
 ) -> dict[str, Any]:
     """Susun payload final data/prices.json sesuai skema app.js."""
+    was_mock = bool(existing_data.get("is_mock", False))
+    reset_from_mock = was_mock and not is_mock
     same_day = is_same_wib_date(existing_data.get("last_updated"), now_wib)
+    live_prev_national = live_prev_national or {}
+    live_prev_regions = live_prev_regions or {}
+
     prev_nat_by_id = {
         item["id"]: item for item in existing_data.get("national_summary", []) if "id" in item
     }
@@ -1013,6 +1081,21 @@ def build_updated_payload(
         slug: {c["id"]: c for c in reg.get("commodities", []) if "id" in c}
         for slug, reg in existing_data.get("regions", {}).items()
     }
+
+    def compute_series(
+        prev_hist: list[int],
+        price: int,
+        live_yesterday: int | None,
+    ) -> tuple[list[int], float, str]:
+        if reset_from_mock:
+            # Transisi bersih dari data contoh ke data live resmi tanpa mencampur riwayat mock
+            seed_history = [live_yesterday] if live_yesterday and live_yesterday > 0 else []
+            return update_price_series(
+                seed_history, price, is_same_day=False, max_history=max_history
+            )
+        return update_price_series(
+            prev_hist, price, is_same_day=same_day, max_history=max_history
+        )
 
     # Bangun regions terlebih dahulu agar lowest_region & highest_region dihitung aktual
     regions_output: dict[str, dict[str, Any]] = {}
@@ -1022,9 +1105,8 @@ def build_updated_payload(
             cid = item["id"]
             price = int(regional_prices[slug][cid])
             prev_hist = prev_reg_by_slug.get(slug, {}).get(cid, {}).get("history", [])
-            history, change_pct, status = update_price_series(
-                prev_hist, price, is_same_day=same_day, max_history=max_history
-            )
+            live_yday = live_prev_regions.get(slug, {}).get(cid)
+            history, change_pct, status = compute_series(prev_hist, price, live_yday)
             commodities_out.append(
                 {
                     "id": cid,
@@ -1044,9 +1126,8 @@ def build_updated_payload(
         cid = item["id"]
         price = int(national_prices[cid])
         prev_hist = prev_nat_by_id.get(cid, {}).get("history", [])
-        history, change_pct, status = update_price_series(
-            prev_hist, price, is_same_day=same_day, max_history=max_history
-        )
+        live_yday = live_prev_national.get(cid)
+        history, change_pct, status = compute_series(prev_hist, price, live_yday)
 
         # Hitung provinsi termurah & termahal secara dinamis dari harga 5 provinsi
         region_pairs = [(meta["name"], regional_prices[slug][cid]) for slug, meta in REGIONS.items()]
@@ -1117,16 +1198,29 @@ def main() -> int:
     # Inisialisasi client AI lebih awal agar bisa dipakai untuk Google Search grounding
     ai_client = get_genai_client(AI_API_KEY)
 
-    # 1. Ambil harga harian (Bapanas/HTML → AI Google Search → fallback aman)
-    national_prices, regional_prices, is_mock, notes = fetch_all_prices(
-        existing_data, ai_client=ai_client, now_wib=now_wib
-    )
+    # 1. Ambil harga harian (Bapanas v2 → HTML → AI Google Search → fallback aman)
+    (
+        national_prices,
+        regional_prices,
+        live_prev_national,
+        live_prev_regions,
+        is_mock,
+        notes,
+    ) = fetch_all_prices(existing_data, ai_client=ai_client, now_wib=now_wib)
     for note in notes:
         log.info("Catatan sumber data: %s", note)
 
     # 2. Sanity check deterministik + AI
+    # Saat transisi perdana dari mock ke data live resmi, bandingkan terhadap harga kemarin resmi
+    # (bukan angka mock lama) agar harga asli tidak salah dianggap anomali.
+    was_mock = bool(existing_data.get("is_mock", False))
+    baseline_nat = live_prev_national if (was_mock and not is_mock and live_prev_national) else prev_national
+    baseline_reg = live_prev_regions if (was_mock and not is_mock and any(live_prev_regions.values())) else prev_regions
+    if was_mock and not is_mock:
+        log.info("Transisi mock -> live terdeteksi: sanity check memakai baseline kemarin resmi.")
+
     changed_candidates = apply_deterministic_sanity_check(
-        national_prices, regional_prices, prev_national, prev_regions
+        national_prices, regional_prices, baseline_nat, baseline_reg
     )
     if changed_candidates:
         run_ai_sanity_check(
@@ -1134,8 +1228,8 @@ def main() -> int:
             changed_candidates,
             national_prices,
             regional_prices,
-            prev_national,
-            prev_regions,
+            baseline_nat,
+            baseline_reg,
         )
 
     # 3. Bangun payload akhir + riwayat + ringkasan AI
@@ -1147,6 +1241,8 @@ def main() -> int:
         now_wib=now_wib,
         ai_client=ai_client,
         max_history=max_history,
+        live_prev_national=live_prev_national,
+        live_prev_regions=live_prev_regions,
     )
 
     if args.dry_run:
