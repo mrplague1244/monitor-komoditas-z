@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoring Harga Kebutuhan Pokok Indonesia</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="wrap">
+    <h1>Monitoring Harga Kebutuhan Pokok Indonesia</h1>
+    <p class="status">
+      <span class="badge">Update Harian Otomatis</span>
+      <span id="mock-badge" class="badge badge-mock" hidden>Data contoh, bukan harga asli</span>
+      <span>Diperbarui <time id="last-updated">memuat…</time></span>
+    </p>
+  </header>
+
+  <main class="wrap">
+    <aside class="insight">
+      <h2>Ringkasan AI nasional</h2>
+      <p id="ai-insight">Memuat ringkasan…</p>
+    </aside>
+
+    <nav id="region-tabs" class="tabs" aria-label="Pilih wilayah"></nav>
+
+    <section aria-labelledby="list-title">
+      <h2 id="list-title">Harga rata-rata nasional</h2>
+      <div id="cards" class="grid" aria-live="polite"></div>
+    </section>
+
+    <section id="trend" class="panel" aria-labelledby="trend-title">
+      <div class="panel-head">
+        <h2 id="trend-title">Tren harga</h2>
+        <label>Komoditas <select id="commodity-select"></select></label>
+      </div>
+      <div class="chart-box"><canvas id="trend-chart" aria-label="Grafik tren harga" role="img"></canvas></div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    Data dirancang untuk diperbarui otomatis setiap pagi melalui pipeline scraping dan pengolahan AI.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

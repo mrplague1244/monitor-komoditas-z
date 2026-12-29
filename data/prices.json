@@ -1,0 +1,402 @@
+{
+  "last_updated": "2026-12-29T08:00:00+07:00",
+  "is_mock": true,
+  "ai_daily_insight": "Cabai rawit merah naik 4,2% hari ini, sementara bawang merah turun 2,1%. Harga beras dan minyak goreng terpantau stabil.",
+  "national_summary": [
+    {
+      "id": "beras-medium",
+      "name": "Beras Medium",
+      "unit": "kg",
+      "price": 13900,
+      "change_pct": 0.0,
+      "status": "stabil",
+      "history": [13850, 13850, 13950, 13850, 13900, 13900, 13900],
+      "lowest_region": "Jawa Timur",
+      "highest_region": "DKI Jakarta"
+    },
+    {
+      "id": "beras-premium",
+      "name": "Beras Premium",
+      "unit": "kg",
+      "price": 15800,
+      "change_pct": 0.0,
+      "status": "stabil",
+      "history": [15650, 15700, 15850, 15700, 15750, 15800, 15800],
+      "lowest_region": "Jawa Timur",
+      "highest_region": "DKI Jakarta"
+    },
+    {
+      "id": "cabai-rawit-merah",
+      "name": "Cabai Rawit Merah",
+      "unit": "kg",
+      "price": 58000,
+      "change_pct": 4.2,
+      "status": "naik",
+      "history": [55400, 55300, 55550, 55000, 55250, 55650, 58000],
+      "lowest_region": "Jawa Timur",
+      "highest_region": "DKI Jakarta"
+    },
+    {
+      "id": "bawang-merah",
+      "name": "Bawang Merah",
+      "unit": "kg",
+      "price": 42000,
+      "change_pct": -2.1,
+      "status": "turun",
+      "history": [42400, 42500, 42850, 42950, 42800, 42900, 42000],
+      "lowest_region": "Jawa Timur",
+      "highest_region": "DKI Jakarta"
+    },
+    {
+      "id": "telur-ayam-ras",
+      "name": "Telur Ayam Ras",
+      "unit": "kg",
+      "price": 29800,
+      "change_pct": 0.7,
+      "status": "naik",
+      "history": [29500, 29400, 29650, 29650, 29500, 29600, 29800],
+      "lowest_region": "Jawa Timur",
+      "highest_region": "DKI Jakarta"
+    },
+    {
+      "id": "daging-ayam-ras",
+      "name": "Daging Ayam Ras",
+      "unit": "kg",
+      "price": 37500,
+      "change_pct": -0.8,
+      "status": "turun",
+      "history": [37400, 37200, 37300, 37550, 37600, 37800, 37500],
+      "lowest_region": "Jawa Timur",
+      "highest_region": "DKI Jakarta"
+    },
+    {
+      "id": "minyak-goreng",
+      "name": "Minyak Goreng",
+      "unit": "liter",
+      "price": 19200,
+      "change_pct": 0.0,
+      "status": "stabil",
+      "history": [19450, 19400, 19400, 19300, 19200, 19200, 19200],
+      "lowest_region": "Jawa Timur",
+      "highest_region": "DKI Jakarta"
+    },
+    {
+      "id": "gula-pasir",
+      "name": "Gula Pasir",
+      "unit": "kg",
+      "price": 18300,
+      "change_pct": 0.3,
+      "status": "naik",
+      "history": [18300, 18150, 18350, 18250, 18200, 18250, 18300],
+      "lowest_region": "Jawa Timur",
+      "highest_region": "DKI Jakarta"
+    }
+  ],
+  "regions": {
+    "dki-jakarta": {
+      "name": "DKI Jakarta",
+      "commodities": [
+        {
+          "id": "beras-medium",
+          "price": 14300,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [13800, 13950, 14000, 14100, 14250, 14300, 14300]
+        },
+        {
+          "id": "beras-premium",
+          "price": 16300,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [16350, 16200, 16250, 16200, 16250, 16300, 16300]
+        },
+        {
+          "id": "cabai-rawit-merah",
+          "price": 64000,
+          "change_pct": 4.3,
+          "status": "naik",
+          "history": [62500, 62250, 61700, 61500, 61050, 61350, 64000]
+        },
+        {
+          "id": "bawang-merah",
+          "price": 45500,
+          "change_pct": -1.7,
+          "status": "turun",
+          "history": [46000, 45600, 46150, 45700, 45950, 46300, 45500]
+        },
+        {
+          "id": "telur-ayam-ras",
+          "price": 30500,
+          "change_pct": 1.0,
+          "status": "naik",
+          "history": [30400, 30200, 29950, 29700, 29950, 30200, 30500]
+        },
+        {
+          "id": "daging-ayam-ras",
+          "price": 39500,
+          "change_pct": -0.6,
+          "status": "turun",
+          "history": [39650, 39350, 39300, 39750, 39950, 39750, 39500]
+        },
+        {
+          "id": "minyak-goreng",
+          "price": 19600,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [19300, 19350, 19500, 19750, 19750, 19600, 19600]
+        },
+        {
+          "id": "gula-pasir",
+          "price": 18600,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [17950, 18100, 18250, 18250, 18400, 18600, 18600]
+        }
+      ]
+    },
+    "jawa-barat": {
+      "name": "Jawa Barat",
+      "commodities": [
+        {
+          "id": "beras-medium",
+          "price": 13800,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [13600, 13700, 13600, 13550, 13700, 13800, 13800]
+        },
+        {
+          "id": "beras-premium",
+          "price": 15750,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [15850, 15750, 15800, 15900, 15800, 15750, 15750]
+        },
+        {
+          "id": "cabai-rawit-merah",
+          "price": 59500,
+          "change_pct": 4.4,
+          "status": "naik",
+          "history": [57350, 57150, 57450, 57400, 57100, 57000, 59500]
+        },
+        {
+          "id": "bawang-merah",
+          "price": 42500,
+          "change_pct": -1.8,
+          "status": "turun",
+          "history": [42450, 42700, 42400, 42650, 42850, 43300, 42500]
+        },
+        {
+          "id": "telur-ayam-ras",
+          "price": 29600,
+          "change_pct": 0.9,
+          "status": "naik",
+          "history": [29400, 29350, 29150, 29200, 29300, 29350, 29600]
+        },
+        {
+          "id": "daging-ayam-ras",
+          "price": 38000,
+          "change_pct": -0.9,
+          "status": "turun",
+          "history": [38300, 37900, 37800, 37850, 38000, 38350, 38000]
+        },
+        {
+          "id": "minyak-goreng",
+          "price": 19300,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [19300, 19450, 19500, 19350, 19200, 19300, 19300]
+        },
+        {
+          "id": "gula-pasir",
+          "price": 18350,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [18300, 18450, 18400, 18350, 18500, 18350, 18350]
+        }
+      ]
+    },
+    "jawa-tengah": {
+      "name": "Jawa Tengah",
+      "commodities": [
+        {
+          "id": "beras-medium",
+          "price": 13600,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [13500, 13350, 13350, 13500, 13450, 13600, 13600]
+        },
+        {
+          "id": "beras-premium",
+          "price": 15400,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [14950, 15000, 15100, 15250, 15350, 15400, 15400]
+        },
+        {
+          "id": "cabai-rawit-merah",
+          "price": 52000,
+          "change_pct": 3.9,
+          "status": "naik",
+          "history": [49650, 49950, 50450, 50250, 50200, 50050, 52000]
+        },
+        {
+          "id": "bawang-merah",
+          "price": 39000,
+          "change_pct": -1.8,
+          "status": "turun",
+          "history": [38800, 39100, 39350, 39100, 39250, 39700, 39000]
+        },
+        {
+          "id": "telur-ayam-ras",
+          "price": 28700,
+          "change_pct": 0.9,
+          "status": "naik",
+          "history": [27900, 27850, 28000, 28100, 28250, 28450, 28700]
+        },
+        {
+          "id": "daging-ayam-ras",
+          "price": 36000,
+          "change_pct": -0.6,
+          "status": "turun",
+          "history": [36400, 36050, 36300, 36700, 36350, 36200, 36000]
+        },
+        {
+          "id": "minyak-goreng",
+          "price": 19000,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [18800, 18900, 19050, 19200, 19100, 19000, 19000]
+        },
+        {
+          "id": "gula-pasir",
+          "price": 18000,
+          "change_pct": 0.6,
+          "status": "naik",
+          "history": [18000, 18100, 18000, 17950, 18000, 17900, 18000]
+        }
+      ]
+    },
+    "di-yogyakarta": {
+      "name": "DI Yogyakarta",
+      "commodities": [
+        {
+          "id": "beras-medium",
+          "price": 13700,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [13850, 13800, 13700, 13650, 13550, 13700, 13700]
+        },
+        {
+          "id": "beras-premium",
+          "price": 15550,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [15450, 15600, 15500, 15550, 15500, 15550, 15550]
+        },
+        {
+          "id": "cabai-rawit-merah",
+          "price": 54000,
+          "change_pct": 4.4,
+          "status": "naik",
+          "history": [51100, 51700, 52150, 51850, 51450, 51700, 54000]
+        },
+        {
+          "id": "bawang-merah",
+          "price": 40500,
+          "change_pct": -2.3,
+          "status": "turun",
+          "history": [41600, 41900, 42200, 42050, 41850, 41450, 40500]
+        },
+        {
+          "id": "telur-ayam-ras",
+          "price": 28900,
+          "change_pct": 0.7,
+          "status": "naik",
+          "history": [28450, 28650, 28450, 28750, 28700, 28700, 28900]
+        },
+        {
+          "id": "daging-ayam-ras",
+          "price": 36500,
+          "change_pct": -0.5,
+          "status": "turun",
+          "history": [36250, 36300, 36550, 36300, 36500, 36700, 36500]
+        },
+        {
+          "id": "minyak-goreng",
+          "price": 19100,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [19300, 19250, 19400, 19350, 19250, 19100, 19100]
+        },
+        {
+          "id": "gula-pasir",
+          "price": 18100,
+          "change_pct": 0.3,
+          "status": "naik",
+          "history": [18200, 18250, 18100, 18050, 17950, 18050, 18100]
+        }
+      ]
+    },
+    "jawa-timur": {
+      "name": "Jawa Timur",
+      "commodities": [
+        {
+          "id": "beras-medium",
+          "price": 13500,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [13450, 13400, 13350, 13300, 13400, 13500, 13500]
+        },
+        {
+          "id": "beras-premium",
+          "price": 15300,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [15050, 14950, 15100, 15250, 15250, 15300, 15300]
+        },
+        {
+          "id": "cabai-rawit-merah",
+          "price": 50000,
+          "change_pct": 4.0,
+          "status": "naik",
+          "history": [48150, 47800, 47550, 47950, 48200, 48100, 50000]
+        },
+        {
+          "id": "bawang-merah",
+          "price": 37500,
+          "change_pct": -2.2,
+          "status": "turun",
+          "history": [37500, 37950, 37600, 37950, 38000, 38350, 37500]
+        },
+        {
+          "id": "telur-ayam-ras",
+          "price": 28300,
+          "change_pct": 0.7,
+          "status": "naik",
+          "history": [27950, 27850, 27750, 27500, 27850, 28100, 28300]
+        },
+        {
+          "id": "daging-ayam-ras",
+          "price": 35500,
+          "change_pct": -0.6,
+          "status": "turun",
+          "history": [35500, 35850, 36050, 35950, 35900, 35700, 35500]
+        },
+        {
+          "id": "minyak-goreng",
+          "price": 18900,
+          "change_pct": 0.0,
+          "status": "stabil",
+          "history": [19050, 19250, 19200, 19100, 19000, 18900, 18900]
+        },
+        {
+          "id": "gula-pasir",
+          "price": 17900,
+          "change_pct": 0.3,
+          "status": "naik",
+          "history": [17500, 17500, 17600, 17800, 17650, 17850, 17900]
+        }
+      ]
+    }
+  }
+}
