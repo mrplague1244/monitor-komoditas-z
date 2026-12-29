@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pantau harga harian 16 komoditas pangan pokok di tingkat nasional dan 5 provinsi di Jawa dari data resmi Panel Harga Bapanas v2.">
   <title>Monitoring Harga Kebutuhan Pokok Indonesia</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f4c5c'/%3E%3Cpath d='M6 21l6-6 4 4 10-10' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://api-panelhargav2.badanpangan.go.id" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -12,7 +17,7 @@
     <h1>Monitoring Harga Kebutuhan Pokok Indonesia</h1>
     <p class="status">
       <span class="badge">Update Harian Otomatis</span>
-      <span>Diperbarui <time id="last-updated">memuat…</time></span>
+      <span>Diperbarui <time id="last-updated" aria-live="polite">memuat…</time></span>
     </p>
   </header>
 
@@ -26,7 +31,7 @@
 
     <section aria-labelledby="list-title">
       <h2 id="list-title">Harga rata-rata nasional</h2>
-      <div id="cards" class="grid" aria-live="polite"></div>
+      <div id="cards" class="grid"></div>
     </section>
 
     <section id="trend" class="panel" aria-labelledby="trend-title">
@@ -34,12 +39,15 @@
         <h2 id="trend-title">Tren harga</h2>
         <label>Komoditas <select id="commodity-select"></select></label>
       </div>
-      <div class="chart-box"><canvas id="trend-chart" aria-label="Grafik tren harga" role="img"></canvas></div>
+      <div class="chart-box">
+        <canvas id="trend-chart" aria-label="Grafik tren harga" role="img"></canvas>
+        <p id="chart-error" class="chart-error" hidden>Grafik gagal dimuat. Periksa koneksi lalu muat ulang.</p>
+      </div>
     </section>
   </main>
 
   <footer class="wrap">
-    Data dirancang untuk diperbarui otomatis setiap pagi melalui pipeline scraping dan pengolahan AI.
+    Sumber harga: API resmi Panel Harga Pangan Bapanas v2 (live refresh di browser dengan cache <code>data/prices.json</code>) dan ringkasan harian berbasis AI.
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>

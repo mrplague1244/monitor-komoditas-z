@@ -53,7 +53,7 @@ USER_AGENT = (
     "+https://github.com/mrplague1244/monitor-komoditas-z)"
 )
 
-# 8 komoditas utama yang wajib cocok dengan data/prices.json
+# 16 komoditas utama yang wajib cocok dengan data/prices.json & app.js
 # bapanas_id mengacu pada ID resmi API Panel Harga Bapanas v2 (level_harga_id=3 / konsumen)
 COMMODITIES: list[dict[str, Any]] = [
     {
@@ -78,11 +78,32 @@ COMMODITIES: list[dict[str, Any]] = [
         "aliases": ["cabai rawit merah", "cabe rawit merah"],
     },
     {
+        "id": "cabai-merah-keriting",
+        "name": "Cabai Merah Keriting",
+        "unit": "kg",
+        "bapanas_id": 32,
+        "aliases": ["cabai merah keriting", "cabe merah keriting"],
+    },
+    {
+        "id": "cabai-merah-besar",
+        "name": "Cabai Merah Besar",
+        "unit": "kg",
+        "bapanas_id": 126,
+        "aliases": ["cabai merah besar", "cabe merah besar"],
+    },
+    {
         "id": "bawang-merah",
         "name": "Bawang Merah",
         "unit": "kg",
         "bapanas_id": 30,
         "aliases": ["bawang merah"],
+    },
+    {
+        "id": "bawang-putih-bonggol",
+        "name": "Bawang Putih Bonggol",
+        "unit": "kg",
+        "bapanas_id": 31,
+        "aliases": ["bawang putih bonggol", "bawang putih"],
     },
     {
         "id": "telur-ayam-ras",
@@ -99,15 +120,32 @@ COMMODITIES: list[dict[str, Any]] = [
         "aliases": ["daging ayam ras"],
     },
     {
+        "id": "daging-sapi-murni",
+        "name": "Daging Sapi Murni",
+        "unit": "kg",
+        "bapanas_id": 34,
+        "aliases": ["daging sapi murni", "daging sapi"],
+    },
+    {
         "id": "minyak-goreng",
-        "name": "Minyak Goreng",
+        "name": "Minyak Goreng Curah",
         "unit": "liter",
-        "bapanas_id": 101,  # Minyak Goreng Curah (38 = Kemasan, 127 = Minyakita)
-        "aliases": [
-            "minyak goreng curah",
-            "minyak goreng",
-            "minyak goreng kemasan sederhana",
-        ],
+        "bapanas_id": 101,
+        "aliases": ["minyak goreng curah"],
+    },
+    {
+        "id": "minyak-goreng-kemasan",
+        "name": "Minyak Goreng Kemasan",
+        "unit": "liter",
+        "bapanas_id": 38,
+        "aliases": ["minyak goreng kemasan", "minyak goreng kemasan sederhana"],
+    },
+    {
+        "id": "minyakita",
+        "name": "Minyakita",
+        "unit": "liter",
+        "bapanas_id": 127,
+        "aliases": ["minyakita"],
     },
     {
         "id": "gula-pasir",
@@ -115,6 +153,20 @@ COMMODITIES: list[dict[str, Any]] = [
         "unit": "kg",
         "bapanas_id": 37,  # Gula Konsumsi
         "aliases": ["gula konsumsi", "gula pasir"],
+    },
+    {
+        "id": "tepung-terigu-curah",
+        "name": "Tepung Terigu Curah",
+        "unit": "kg",
+        "bapanas_id": 40,
+        "aliases": ["tepung terigu (curah)", "tepung terigu curah"],
+    },
+    {
+        "id": "ikan-kembung",
+        "name": "Ikan Kembung",
+        "unit": "kg",
+        "bapanas_id": 104,
+        "aliases": ["ikan kembung"],
     },
 ]
 
@@ -1087,8 +1139,8 @@ def build_updated_payload(
         price: int,
         live_yesterday: int | None,
     ) -> tuple[list[int], float, str]:
-        if reset_from_mock:
-            # Transisi bersih dari data contoh ke data live resmi tanpa mencampur riwayat mock
+        if reset_from_mock or not prev_hist:
+            # Transisi bersih dari mock atau komoditas baru: seed riwayat dari yesterday resmi
             seed_history = [live_yesterday] if live_yesterday and live_yesterday > 0 else []
             return update_price_series(
                 seed_history, price, is_same_day=False, max_history=max_history

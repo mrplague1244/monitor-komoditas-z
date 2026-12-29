@@ -17,11 +17,19 @@ const BAPANAS_COMMODITIES = {
   28: 'beras-medium',
   27: 'beras-premium',
   33: 'cabai-rawit-merah',
+  32: 'cabai-merah-keriting',
+  126: 'cabai-merah-besar',
   30: 'bawang-merah',
+  31: 'bawang-putih-bonggol',
   36: 'telur-ayam-ras',
   35: 'daging-ayam-ras',
-  101: 'minyak-goreng', // Minyak Goreng Curah (38 = Kemasan, 127 = Minyakita)
-  37: 'gula-pasir'     // Gula Konsumsi
+  34: 'daging-sapi-murni',
+  101: 'minyak-goreng',         // Minyak Goreng Curah
+  38: 'minyak-goreng-kemasan',  // Minyak Goreng Kemasan
+  127: 'minyakita',
+  37: 'gula-pasir',             // Gula Konsumsi
+  40: 'tepung-terigu-curah',
+  104: 'ikan-kembung'
 };
 const COLORS = { naik: '#c62828', turun: '#157a3d', stabil: '#5f6b76' };
 
@@ -29,7 +37,14 @@ const state = { data: null, region: 'nasional', commodity: null, chart: null, is
 const $ = (id) => document.getElementById(id);
 
 const rupiah = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID');
-const persen = (n) => n.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// Normalisasi nilai sangat kecil agar tidak muncul "-0,0%" di UI
+const normalizePct = (n) => {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return 0;
+  const rounded = Math.round(num * 10) / 10;
+  return Math.abs(rounded) < 0.05 ? 0 : rounded;
+};
+const persen = (n) => normalizePct(n).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 // Data hasil scraping/AI tidak boleh dipercaya mentah saat masuk ke innerHTML
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const statusOf = (s) => (COLORS[s] ? s : 'stabil');
@@ -164,9 +179,10 @@ async function refreshLivePrices() {
 
 // Gabungkan info nasional (nama, satuan) dengan harga wilayah terpilih
 function getItems() {
-  const national = state.data.national_summary;
+  const national = Array.isArray(state.data?.national_summary) ? state.data.national_summary : [];
   if (state.region === 'nasional') return national;
-  const local = state.data.regions[state.region].commodities;
+  const region = state.data?.regions?.[state.region];
+  const local = Array.isArray(region?.commodities) ? region.commodities : [];
   return national.flatMap((n) => {
     const r = local.find((c) => c.id === n.id);
     return r ? [{ ...n, ...r, national: n }] : [];
@@ -174,17 +190,24 @@ function getItems() {
 }
 
 const regionName = () =>
-  state.region === 'nasional' ? 'Nasional' : state.data.regions[state.region].name;
+  state.region === 'nasional'
+    ? 'Nasional'
+    : (state.data?.regions?.[state.region]?.name || state.region);
 
 /* ---------- RENDER ---------- */
 function renderHeader() {
   const { last_updated, ai_daily_insight } = state.data;
   const time = $('last-updated');
-  time.dateTime = last_updated;
-  const formatted = new Date(last_updated).toLocaleString('id-ID', {
-    dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta'
-  }) + ' WIB';
-  time.textContent = state.isLive ? `${formatted} · Live Bapanas` : formatted;
+  const parsed = new Date(last_updated);
+  if (!Number.isNaN(parsed.getTime())) {
+    time.dateTime = last_updated;
+    const formatted = parsed.toLocaleString('id-ID', {
+      dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta'
+    }) + ' WIB';
+    time.textContent = state.isLive ? `${formatted} · Live Bapanas` : formatted;
+  } else {
+    time.textContent = 'tidak tersedia';
+  }
   $('ai-insight').textContent = ai_daily_insight || 'Ringkasan hari ini belum tersedia.';
 }
 
@@ -197,25 +220,34 @@ function renderTabs() {
 }
 
 function changeBadge({ status, change_pct }) {
+  const pct = normalizePct(change_pct);
   const s = statusOf(status);
   const icon = { naik: '▲', turun: '▼', stabil: '●' }[s];
-  const sign = change_pct > 0 ? '+' : '';
-  return `<span class="change ${s}">${icon} ${sign}${persen(change_pct)}%</span>`;
+  const sign = pct > 0 ? '+' : '';
+  return `<span class="change ${s}">${icon} ${sign}${persen(pct)}%</span>`;
 }
 
 // Grafik mini di dalam kartu
 function sparkline(values, status) {
-  if (!Array.isArray(values) || !values.length) return '';
-  const min = Math.min(...values), range = Math.max(...values) - min;
-  const points = values.map((v, i) =>
-    `${(i / Math.max(values.length - 1, 1)) * 100},${range ? 27 - ((v - min) / range) * 24 : 15}`
-  ).join(' ');
+  const clean = Array.isArray(values) ? values.filter((v) => Number.isFinite(Number(v)) && Number(v) > 0).map(Number) : [];
+  if (!clean.length) return '';
+  let points;
+  if (clean.length === 1) {
+    points = '0,15 100,15';
+  } else {
+    const min = Math.min(...clean), range = Math.max(...clean) - min;
+    points = clean.map((v, i) =>
+      `${(i / (clean.length - 1)) * 100},${range ? 27 - ((v - min) / range) * 24 : 15}`
+    ).join(' ');
+  }
   return `<svg class="spark ${statusOf(status)}" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points}" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
 function comparison(item) {
   if (!item.national) {
-    return `<span>Termurah di ${esc(item.lowest_region)}</span><span>Termahal di ${esc(item.highest_region)}</span>`;
+    const low = item.lowest_region ? `Termurah di ${esc(item.lowest_region)}` : 'Termurah belum tersedia';
+    const high = item.highest_region ? `Termahal di ${esc(item.highest_region)}` : 'Termahal belum tersedia';
+    return `<span>${low}</span><span>${high}</span>`;
   }
   if (!item.national.price) return 'Data pembanding nasional belum tersedia';
   const diff = item.price - item.national.price;
@@ -224,18 +256,35 @@ function comparison(item) {
   return `${rupiah(Math.abs(diff))} (${pct}%) lebih ${diff > 0 ? 'mahal' : 'murah'} dari nasional`;
 }
 
+function updateActiveCard() {
+  document.querySelectorAll('#cards [data-id]').forEach((btn) => {
+    const active = btn.dataset.id === state.commodity;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
 function renderCards() {
+  const focusedId = document.activeElement?.dataset?.id || null;
   $('list-title').textContent = state.region === 'nasional'
     ? 'Harga rata-rata nasional' : `Harga di ${regionName()}`;
-  $('cards').innerHTML = getItems().map((item) => `
-    <button class="card ${item.id === state.commodity ? 'active' : ''}" data-id="${esc(item.id)}">
+  $('cards').innerHTML = getItems().map((item) => {
+    const active = item.id === state.commodity;
+    return `
+    <button class="card ${active ? 'active' : ''}" data-id="${esc(item.id)}" aria-pressed="${active}">
       <span class="card-name">${esc(item.name)}</span>
       <span class="card-unit">Rp/${esc(item.unit)}</span>
       <span class="price">${rupiah(item.price)}</span>
       ${changeBadge(item)}
       ${sparkline(item.history, item.status)}
       <span class="card-info">${comparison(item)}</span>
-    </button>`).join('');
+    </button>`;
+  }).join('');
+  if (focusedId) {
+    const target = Array.from($('cards').querySelectorAll?.('[data-id]') || [])
+      .find((el) => el.dataset?.id === focusedId);
+    target?.focus?.();
+  }
 }
 
 function renderSelect() {
@@ -244,33 +293,71 @@ function renderSelect() {
   $('commodity-select').value = state.commodity;
 }
 
-// Grafik tren: panjang label mengikuti history (7 sampai 30 hari)
+// Ratakan deret dari kanan agar perbandingan wilayah vs nasional selalu sejajar per tanggal
+function alignRight(series, length) {
+  const clean = Array.isArray(series) ? series : [];
+  if (clean.length >= length) return clean.slice(-length);
+  return [...Array(length - clean.length).fill(null), ...clean];
+}
+
+// Grafik tren: panjang label mengikuti deret terpanjang (maks. 30 hari)
 function renderChart() {
   const item = getItems().find((c) => c.id === state.commodity);
   if (!item) return;
-  $('trend-title').textContent = `Tren ${item.history.length} hari: ${item.name}, ${regionName()}`;
+
+  const localHist = Array.isArray(item.history) ? item.history : [];
+  const natHist = Array.isArray(item.national?.history) ? item.national.history : [];
+  const totalDays = Math.max(localHist.length, natHist.length);
+
+  $('trend-title').textContent = `Tren ${totalDays} hari: ${item.name}, ${regionName()}`;
+  const canvas = $('trend-chart');
+  const errEl = $('chart-error');
   if (!window.Chart) {
-    $('trend-chart').parentElement.textContent = 'Grafik gagal dimuat. Periksa koneksi lalu muat ulang.';
+    canvas.hidden = true;
+    if (errEl) errEl.hidden = false;
     return;
   }
+  canvas.hidden = false;
+  if (errEl) errEl.hidden = true;
+
   const end = new Date(state.data.last_updated).getTime();
-  const labels = item.history.map((_, i) =>
-    new Date(end - (item.history.length - 1 - i) * 864e5).toLocaleDateString('id-ID', {
+  const baseMs = Number.isNaN(end) ? Date.now() : end;
+  const labels = Array.from({ length: totalDays }, (_, i) =>
+    new Date(baseMs - (totalDays - 1 - i) * 864e5).toLocaleDateString('id-ID', {
       day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta'
     }));
   const color = COLORS[statusOf(item.status)];
-  const datasets = [{ label: regionName(), data: item.history, borderColor: color, backgroundColor: color, tension: .25 }];
-  if (item.national) {
-    datasets.push({ label: 'Nasional', data: item.national.history, borderColor: '#9aa8b0', backgroundColor: '#9aa8b0', borderDash: [6, 4], tension: .25 });
+  const datasets = [{
+    label: regionName(),
+    data: alignRight(localHist, totalDays),
+    borderColor: color,
+    backgroundColor: color,
+    tension: .25
+  }];
+  if (item.national && natHist.length) {
+    datasets.push({
+      label: 'Nasional',
+      data: alignRight(natHist, totalDays),
+      borderColor: '#9aa8b0',
+      backgroundColor: '#9aa8b0',
+      borderDash: [6, 4],
+      tension: .25
+    });
   }
   state.chart?.destroy();
-  state.chart = new Chart($('trend-chart'), {
+  state.chart = new Chart(canvas, {
     type: 'line',
     data: { labels, datasets },
     options: {
       maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
-      plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${rupiah(c.parsed.y)}` } } },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: (c) => c.parsed.y == null ? '' : `${c.dataset.label}: ${rupiah(c.parsed.y)}`
+          }
+        }
+      },
       scales: { y: { grace: '10%', ticks: { callback: (v) => rupiah(v) } } }
     }
   });
@@ -280,7 +367,7 @@ function renderChart() {
 function selectCommodity(id) {
   state.commodity = id;
   $('commodity-select').value = id;
-  renderCards();
+  updateActiveCard();
   renderChart();
 }
 
