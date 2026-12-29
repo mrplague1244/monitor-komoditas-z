@@ -41,10 +41,10 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-
 
 .card { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font: inherit; color: inherit; cursor: pointer; }
 .card:hover { border-color: var(--accent); }
-.card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.card.active, .card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 :focus-visible { outline: 3px solid #2b90d9; outline-offset: 2px; }
-.card-name { font-weight: 600; }
-.card-unit, .card-info { color: var(--muted); font-size: .83rem; }
+.card-name { font-weight: 600; overflow-wrap: anywhere; }
+.card-unit, .card-info { color: var(--muted); font-size: .83rem; overflow-wrap: anywhere; }
 .price { font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .change { align-self: flex-start; padding: 2px 9px; border-radius: 6px; font-weight: 600; font-size: .85rem; }
 .naik { color: var(--up); background: var(--up-bg); }
@@ -57,6 +57,8 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-
 
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; scroll-margin-top: 12px; }
 .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; max-width: 100%; }
+select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; max-width: 100%; background: var(--surface); color: var(--text); }
 .chart-box { position: relative; height: 300px; }
+.chart-error { display: grid; place-items: center; height: 100%; color: var(--muted); text-align: center; padding: 16px; }
 footer { color: var(--muted); font-size: .85rem; }
+footer code { font-size: .82rem; background: var(--line); padding: 1px 5px; border-radius: 4px; }
