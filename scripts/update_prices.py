@@ -38,9 +38,9 @@ ANOMALY_PCT_THRESHOLD = float(os.getenv("ANOMALY_PCT_THRESHOLD") or "35.0")
 STABIL_PCT_THRESHOLD = 0.1  # perubahan < 0.1% dianggap stabil
 
 AI_API_KEY = (os.getenv("AI_API_KEY") or os.getenv("GEMINI_API_KEY") or "").strip()
-AI_MODEL = (os.getenv("AI_MODEL") or "gemini-2.5-flash").strip()
+AI_MODEL = (os.getenv("AI_MODEL") or "gemini-3.5-flash-lite").strip()
 
-# Endpoint sumber data resmi (dapat dioverride lewat GitHub Variables / env)
+# Mode sumber data: "auto" (Bapanas/HTML lalu AI Google Search), "bapanas", "html", "ai_search", "mock"
 DATA_SOURCE_MODE = (os.getenv("DATA_SOURCE_MODE") or "auto").strip().lower()
 BAPANAS_API_URL = (
     os.getenv("BAPANAS_API_URL")
@@ -348,10 +348,192 @@ def fetch_from_html_portal(session: requests.Session, url: str) -> dict[str, int
     return extracted
 
 
+def _extract_grounding_sources(response: Any) -> list[str]:
+    """Ekstrak daftar judul/URL sumber web dari grounding_metadata Gemini."""
+    sources: list[str] = []
+    seen: set[str] = set()
+    try:
+        candidates = getattr(response, "candidates", None) or []
+        for cand in candidates:
+            meta = getattr(cand, "grounding_metadata", None)
+            chunks = getattr(meta, "grounding_chunks", None) or []
+            for chunk in chunks:
+                web = getattr(chunk, "web", None)
+                if not web:
+                    continue
+                uri = getattr(web, "uri", "") or ""
+                title = getattr(web, "title", "") or ""
+                label = f"{title} ({uri})" if title and uri else (uri or title)
+                if label and label not in seen:
+                    seen.add(label)
+                    sources.append(label)
+    except Exception:
+        pass
+    return sources
+
+
+def search_prices_grounded(
+    client: Any,
+    scope_labels: dict[str, str],
+    now_wib: datetime,
+) -> tuple[str, list[str]]:
+    """Tahap 1: Cari harga terbaru via Google Search Grounding pada sumber resmi."""
+    from google.genai import types
+
+    date_str = now_wib.strftime("%d %B %Y")
+    commodity_lines = "\n".join(
+        f"- {c['id']} ({c['name']}, Rp/{c['unit']})" for c in COMMODITIES
+    )
+    region_lines = "\n".join(
+        f"- {slug}: {label}" for slug, label in scope_labels.items()
+    )
+
+    prompt = (
+        f"Cari data harga pangan eceran / tingkat konsumen TERBARU di Indonesia "
+        f"(sekitar tanggal {date_str}) dari sumber resmi dan terpercaya seperti:\n"
+        "- Panel Harga Pangan Bapanas (panelharga.badanpangan.go.id)\n"
+        "- PIHPS Bank Indonesia (hargapangan.id)\n"
+        "- Info Pangan Jakarta (infopangan.jakarta.go.id)\n"
+        "- Siskaperbapo Jawa Timur (siskaperbapo.jatimprov.go.id)\n"
+        "- Portal harga pangan resmi pemprov (Silinda Jabar, dll.) atau berita ekonomi kredibel Indonesia.\n\n"
+        f"Wilayah yang dicari:\n{region_lines}\n\n"
+        f"Komoditas yang dicari:\n{commodity_lines}\n\n"
+        "Aturan KETAT:\n"
+        "1. Hanya laporkan harga yang benar-benar ditemukan di hasil pencarian beserta tanggal data dan nama sumbernya.\n"
+        "2. Jika harga untuk suatu wilayah/komoditas tidak ditemukan secara jelas di hasil pencarian, tulis 'TIDAK DITEMUKAN'.\n"
+        "3. JANGAN menebak, mengarang, atau menginterpolasi angka.\n"
+        "4. Tulis dalam daftar terstruktur per wilayah: `<scope> | <commodity_id> | <harga_rupiah_per_unit> | <sumber & tanggal>`."
+    )
+
+    response = client.models.generate_content(
+        model=AI_MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            tools=[{"google_search": {}}],
+            temperature=0.1,
+        ),
+    )
+    raw_text = (getattr(response, "text", None) or "").strip()
+    sources = _extract_grounding_sources(response)
+    return raw_text, sources
+
+
+def extract_prices_from_search_text(
+    client: Any,
+    raw_text: str,
+    allowed_scopes: set[str],
+) -> dict[str, dict[str, int]]:
+    """Tahap 2: Ekstrak angka harga terstruktur (Pydantic) tanpa tool search aktif."""
+    if not raw_text:
+        return {}
+
+    from pydantic import BaseModel, Field
+
+    class FoundPrice(BaseModel):
+        scope: str = Field(
+            description="Slug wilayah persis sesuai daftar: nasional, dki-jakarta, jawa-barat, jawa-tengah, di-yogyakarta, atau jawa-timur"
+        )
+        commodity_id: str = Field(description="ID komoditas persis sesuai daftar")
+        price_rp: int = Field(description="Harga rupiah per kg/liter sebagai bilangan bulat positif")
+        source_note: str = Field(default="", description="Nama sumber dan tanggal data jika disebutkan")
+
+    class GroundedPriceBatch(BaseModel):
+        prices: list[FoundPrice] = Field(
+            default_factory=list,
+            description="Hanya harga yang benar-benar tertulis di teks sumber. Jangan mengarang.",
+        )
+
+    valid_cids = {c["id"] for c in COMMODITIES}
+    prompt = (
+        "Ekstrak hanya pasangan wilayah, komoditas, dan harga rupiah bulat yang tertulis eksplisit "
+        "di laporan pencarian berikut. Abaikan entri 'TIDAK DITEMUKAN'. Jangan menambahkan angka baru.\n\n"
+        f"Slug wilayah yang valid: {sorted(allowed_scopes)}\n"
+        f"ID komoditas yang valid: {sorted(valid_cids)}\n\n"
+        f"Laporan pencarian:\n{raw_text}"
+    )
+
+    response = client.models.generate_content(
+        model=AI_MODEL,
+        contents=prompt,
+        config={
+            "response_mime_type": "application/json",
+            "response_schema": GroundedPriceBatch,
+            "temperature": 0.0,
+        },
+    )
+    parsed = response.parsed
+    if not parsed:
+        return {}
+
+    extracted: dict[str, dict[str, int]] = {}
+    for entry in parsed.prices:
+        if entry.scope not in allowed_scopes or entry.commodity_id not in valid_cids:
+            continue
+        price = parse_rupiah(entry.price_rp)
+        # Batas kewajaran kasar untuk harga komoditas pokok per kg/liter
+        if price and 1000 <= price <= 500000:
+            extracted.setdefault(entry.scope, {})[entry.commodity_id] = price
+    return extracted
+
+
+def fetch_prices_with_ai_search(
+    client: Any,
+    missing_scopes: list[str],
+    now_wib: datetime,
+) -> tuple[dict[str, dict[str, int]], list[str]]:
+    """Ambil harga via AI Google Search Grounding (2 tahap) dalam batch kecil."""
+    if client is None or not missing_scopes:
+        return {}, []
+
+    scope_label_map = {
+        "nasional": "Rata-rata Nasional Indonesia",
+        **{slug: meta["name"] for slug, meta in REGIONS.items()},
+    }
+
+    # Bagi menjadi batch kecil (maks 3 wilayah per search call) agar hasil lebih akurat
+    batches = [missing_scopes[i : i + 3] for i in range(0, len(missing_scopes), 3)]
+    collected: dict[str, dict[str, int]] = {}
+    all_sources: list[str] = []
+
+    for batch in batches:
+        labels = {s: scope_label_map[s] for s in batch if s in scope_label_map}
+        if not labels:
+            continue
+        try:
+            log.info("Menjalankan AI Google Search untuk wilayah: %s", ", ".join(labels.values()))
+            raw_text, sources = search_prices_grounded(client, labels, now_wib)
+            if sources:
+                all_sources.extend(sources)
+                log.info("Sumber grounding ditemukan (%d): %s", len(sources), "; ".join(sources[:5]))
+            extracted = extract_prices_from_search_text(client, raw_text, set(labels.keys()))
+            for scope, price_map in extracted.items():
+                collected.setdefault(scope, {}).update(price_map)
+                log.info(
+                    "AI Google Search mengisi %d/%d komoditas untuk %s.",
+                    len(price_map),
+                    len(COMMODITIES),
+                    scope,
+                )
+        except Exception as exc:
+            log.warning("AI Google Search gagal untuk batch %s: %s", list(labels.keys()), exc)
+
+    # Deduplikasi sumber sambil menjaga urutan
+    unique_sources = list(dict.fromkeys(all_sources))
+    return collected, unique_sources
+
+
 def fetch_all_prices(
     existing_data: dict[str, Any],
+    ai_client: Any = None,
+    now_wib: datetime | None = None,
 ) -> tuple[dict[str, int], dict[str, dict[str, int]], bool, list[str]]:
     """Ambil seluruh harga Nasional & 5 provinsi Jawa dengan fallback aman.
+
+    Urutan sumber di mode `auto`:
+    1. Endpoint JSON langsung (Panel Harga Bapanas) — short-circuit bila connection timeout.
+    2. Adapter tabel HTML opsional (`HTML_SOURCE_URL`).
+    3. AI Google Search Grounding (`google-genai`) untuk mengisi data yang masih kosong.
+    4. Fallback aman ke harga sebelumnya di `data/prices.json`.
 
     Returns:
         (national_prices, regional_prices, is_mock, notes)
@@ -360,6 +542,7 @@ def fetch_all_prices(
     national_prices: dict[str, int] = {}
     regional_prices: dict[str, dict[str, int]] = {slug: {} for slug in REGIONS}
     notes: list[str] = []
+    now_wib = now_wib or datetime.now(WIB)
 
     expected_total = len(COMMODITIES) * (1 + len(REGIONS))
     live_hits = 0
@@ -369,7 +552,9 @@ def fetch_all_prices(
         notes.append("Mode mock aktif; harga sebelumnya dipertahankan.")
     else:
         session = create_session()
-        # 1. Coba ambil data Nasional dari endpoint JSON (mis. Panel Harga Bapanas)
+        bapanas_reachable = True
+
+        # 1. Coba ambil data Nasional & provinsi dari endpoint JSON (mis. Panel Harga Bapanas)
         if DATA_SOURCE_MODE in ("auto", "bapanas") and BAPANAS_API_URL:
             try:
                 fetched_nat = fetch_from_bapanas_json(session, province_id=None)
@@ -382,31 +567,39 @@ def fetch_all_prices(
                     )
                 else:
                     log.warning("Respons Bapanas Nasional tidak berisi komoditas yang cocok.")
+            except (requests.exceptions.ConnectTimeout, requests.exceptions.ConnectionError) as exc:
+                bapanas_reachable = False
+                log.warning(
+                    "Bapanas tidak dapat dijangkau dari runner ini (%s); melewati request provinsi Bapanas.",
+                    type(exc).__name__,
+                )
+                notes.append(f"Bapanas tidak terjangkau ({type(exc).__name__}); skip 5 provinsi.")
             except Exception as exc:
                 log.warning("Gagal mengambil data Nasional dari Bapanas: %s", exc)
                 notes.append(f"Fallback Nasional (error Bapanas: {type(exc).__name__}).")
 
-            # 2. Ambil data 5 provinsi di Jawa
-            for slug, meta in REGIONS.items():
-                try:
-                    fetched_reg = fetch_from_bapanas_json(
-                        session, province_id=meta["bapanas_province_id"]
-                    )
-                    if fetched_reg:
-                        regional_prices[slug].update(fetched_reg)
-                        log.info(
-                            "Berhasil mengambil %d/%d komoditas %s dari Bapanas JSON.",
-                            len(fetched_reg),
-                            len(COMMODITIES),
-                            meta["name"],
+            # 2. Ambil data 5 provinsi di Jawa hanya jika host dapat dijangkau
+            if bapanas_reachable:
+                for slug, meta in REGIONS.items():
+                    try:
+                        fetched_reg = fetch_from_bapanas_json(
+                            session, province_id=meta["bapanas_province_id"]
                         )
-                    else:
-                        log.warning("Respons Bapanas %s kosong/tidak cocok.", meta["name"])
-                except Exception as exc:
-                    log.warning("Gagal mengambil data %s dari Bapanas: %s", meta["name"], exc)
-                    notes.append(
-                        f"Fallback {meta['name']} (error Bapanas: {type(exc).__name__})."
-                    )
+                        if fetched_reg:
+                            regional_prices[slug].update(fetched_reg)
+                            log.info(
+                                "Berhasil mengambil %d/%d komoditas %s dari Bapanas JSON.",
+                                len(fetched_reg),
+                                len(COMMODITIES),
+                                meta["name"],
+                            )
+                        else:
+                            log.warning("Respons Bapanas %s kosong/tidak cocok.", meta["name"])
+                    except Exception as exc:
+                        log.warning("Gagal mengambil data %s dari Bapanas: %s", meta["name"], exc)
+                        notes.append(
+                            f"Fallback {meta['name']} (error Bapanas: {type(exc).__name__})."
+                        )
 
         # 3. Adapter HTML opsional (mis. PIHPS BI) jika ada komoditas nasional yang belum terisi
         if (
@@ -426,6 +619,31 @@ def fetch_all_prices(
             except Exception as exc:
                 log.warning("Gagal mengambil data HTML dari %s: %s", HTML_SOURCE_URL, exc)
                 notes.append(f"Adapter HTML gagal ({type(exc).__name__}).")
+
+        # 4. AI Google Search Grounding (mencari ke sumber terpercaya bila ada data belum lengkap)
+        if DATA_SOURCE_MODE in ("auto", "ai_search") and ai_client is not None:
+            missing_scopes: list[str] = []
+            if len(national_prices) < len(COMMODITIES):
+                missing_scopes.append("nasional")
+            for slug in REGIONS:
+                if len(regional_prices[slug]) < len(COMMODITIES):
+                    missing_scopes.append(slug)
+
+            if missing_scopes:
+                ai_found, ai_sources = fetch_prices_with_ai_search(
+                    ai_client, missing_scopes, now_wib
+                )
+                for cid, price in ai_found.get("nasional", {}).items():
+                    national_prices.setdefault(cid, price)
+                for slug in REGIONS:
+                    for cid, price in ai_found.get(slug, {}).items():
+                        regional_prices[slug].setdefault(cid, price)
+                if ai_sources:
+                    notes.append(
+                        f"AI Google Search menggunakan {len(ai_sources)} sumber web."
+                    )
+        elif DATA_SOURCE_MODE in ("auto", "ai_search") and ai_client is None:
+            log.info("AI Google Search dilewati karena AI_API_KEY tidak tersedia.")
 
     # Hitung berapa harga yang benar-benar berasal dari sumber live
     live_hits += len(national_prices)
@@ -896,8 +1114,13 @@ def main() -> int:
     existing_data = load_json(args.data_path)
     prev_national, prev_regions = build_previous_price_map(existing_data)
 
-    # 1. Ambil harga harian (dengan fallback aman)
-    national_prices, regional_prices, is_mock, notes = fetch_all_prices(existing_data)
+    # Inisialisasi client AI lebih awal agar bisa dipakai untuk Google Search grounding
+    ai_client = get_genai_client(AI_API_KEY)
+
+    # 1. Ambil harga harian (Bapanas/HTML → AI Google Search → fallback aman)
+    national_prices, regional_prices, is_mock, notes = fetch_all_prices(
+        existing_data, ai_client=ai_client, now_wib=now_wib
+    )
     for note in notes:
         log.info("Catatan sumber data: %s", note)
 
@@ -905,7 +1128,6 @@ def main() -> int:
     changed_candidates = apply_deterministic_sanity_check(
         national_prices, regional_prices, prev_national, prev_regions
     )
-    ai_client = get_genai_client(AI_API_KEY)
     if changed_candidates:
         run_ai_sanity_check(
             ai_client,

@@ -24,7 +24,6 @@ h2 { font-size: 1.05rem; }
 
 .status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; color: var(--muted); }
 .badge { padding: 3px 10px; border-radius: 99px; background: var(--accent); color: #fff; font-size: .78rem; font-weight: 600; }
-.badge-mock { background: #fff3cd; color: #6b4e00; }
 [hidden] { display: none !important; }
 
 main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 0; }
