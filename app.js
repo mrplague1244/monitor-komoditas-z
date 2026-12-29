@@ -38,14 +38,13 @@ const regionName = () =>
 
 /* ---------- RENDER ---------- */
 function renderHeader() {
-  const { last_updated, ai_daily_insight, is_mock } = state.data;
+  const { last_updated, ai_daily_insight } = state.data;
   const time = $('last-updated');
   time.dateTime = last_updated;
   time.textContent = new Date(last_updated).toLocaleString('id-ID', {
     dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta'
   }) + ' WIB';
   $('ai-insight').textContent = ai_daily_insight || 'Ringkasan hari ini belum tersedia.';
-  $('mock-badge').hidden = !is_mock;
 }
 
 function renderTabs() {
