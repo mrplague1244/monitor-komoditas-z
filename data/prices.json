@@ -1,17 +1,18 @@
 {
-  "last_updated": "2026-12-29T15:48:49+07:00",
+  "last_updated": "2026-12-30T14:44:51+07:00",
   "is_mock": false,
-  "ai_daily_insight": "Tepung Terigu Curah mencatat kenaikan tertinggi (0,6%), sementara Cabai Merah Keriting turun 2,7%. Untuk cabai merah keriting, harga termurah berada di Jawa Timur dan termahal di DKI Jakarta.",
+  "ai_daily_insight": "Seluruh harga kebutuhan pokok nasional terpantau stabil dengan perubahan 0,0 persen. Daerah Jawa Timur tercatat sebagai wilayah dengan harga termurah untuk sebagian besar komoditas, sedangkan DKI Jakarta dan DI Yogyakarta menjadi wilayah dengan harga termahal.",
   "national_summary": [
     {
       "id": "beras-medium",
       "name": "Beras Medium",
       "unit": "kg",
       "price": 13797,
-      "change_pct": -0.1,
-      "status": "turun",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         13816,
+        13797,
         13797
       ],
       "lowest_region": "Jawa Timur",
@@ -22,10 +23,11 @@
       "name": "Beras Premium",
       "unit": "kg",
       "price": 16377,
-      "change_pct": 0.1,
-      "status": "naik",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         16362,
+        16377,
         16377
       ],
       "lowest_region": "DKI Jakarta",
@@ -36,10 +38,11 @@
       "name": "Cabai Rawit Merah",
       "unit": "kg",
       "price": 92450,
-      "change_pct": -2.3,
-      "status": "turun",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         94652,
+        92450,
         92450
       ],
       "lowest_region": "DI Yogyakarta",
@@ -50,10 +53,11 @@
       "name": "Cabai Merah Keriting",
       "unit": "kg",
       "price": 85416,
-      "change_pct": -2.7,
-      "status": "turun",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         87765,
+        85416,
         85416
       ],
       "lowest_region": "Jawa Timur",
@@ -64,10 +68,11 @@
       "name": "Cabai Merah Besar",
       "unit": "kg",
       "price": 73360,
-      "change_pct": -1.7,
-      "status": "turun",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         74631,
+        73360,
         73360
       ],
       "lowest_region": "Jawa Timur",
@@ -78,10 +83,11 @@
       "name": "Bawang Merah",
       "unit": "kg",
       "price": 39601,
-      "change_pct": 0.3,
-      "status": "naik",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         39499,
+        39601,
         39601
       ],
       "lowest_region": "Jawa Timur",
@@ -92,10 +98,11 @@
       "name": "Bawang Putih Bonggol",
       "unit": "kg",
       "price": 36131,
-      "change_pct": -0.4,
-      "status": "turun",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         36276,
+        36131,
         36131
       ],
       "lowest_region": "Jawa Timur",
@@ -106,10 +113,11 @@
       "name": "Telur Ayam Ras",
       "unit": "kg",
       "price": 29124,
-      "change_pct": 0.1,
-      "status": "naik",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         29101,
+        29124,
         29124
       ],
       "lowest_region": "Jawa Timur",
@@ -120,10 +128,11 @@
       "name": "Daging Ayam Ras",
       "unit": "kg",
       "price": 40230,
-      "change_pct": -0.2,
-      "status": "turun",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         40297,
+        40230,
         40230
       ],
       "lowest_region": "Jawa Timur",
@@ -134,10 +143,11 @@
       "name": "Daging Sapi Murni",
       "unit": "kg",
       "price": 147762,
-      "change_pct": 0.4,
-      "status": "naik",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         147178,
+        147762,
         147762
       ],
       "lowest_region": "Jawa Timur",
@@ -152,6 +162,7 @@
       "status": "stabil",
       "history": [
         18872,
+        18866,
         18866
       ],
       "lowest_region": "DI Yogyakarta",
@@ -162,10 +173,11 @@
       "name": "Minyak Goreng Kemasan",
       "unit": "liter",
       "price": 23002,
-      "change_pct": -0.3,
-      "status": "turun",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         23060,
+        23002,
         23002
       ],
       "lowest_region": "Jawa Barat",
@@ -176,10 +188,11 @@
       "name": "Minyakita",
       "unit": "liter",
       "price": 16757,
-      "change_pct": -0.2,
-      "status": "turun",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         16789,
+        16757,
         16757
       ],
       "lowest_region": "Jawa Barat",
@@ -190,10 +203,11 @@
       "name": "Gula Pasir",
       "unit": "kg",
       "price": 19613,
-      "change_pct": 0.2,
-      "status": "naik",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         19581,
+        19613,
         19613
       ],
       "lowest_region": "Jawa Timur",
@@ -204,10 +218,11 @@
       "name": "Tepung Terigu Curah",
       "unit": "kg",
       "price": 10542,
-      "change_pct": 0.6,
-      "status": "naik",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         10480,
+        10542,
         10542
       ],
       "lowest_region": "Jawa Tengah",
@@ -218,10 +233,11 @@
       "name": "Ikan Kembung",
       "unit": "kg",
       "price": 47118,
-      "change_pct": -0.6,
-      "status": "turun",
+      "change_pct": 0.0,
+      "status": "stabil",
       "history": [
         47397,
+        47118,
         47118
       ],
       "lowest_region": "Jawa Timur",
@@ -235,120 +251,132 @@
         {
           "id": "beras-medium",
           "price": 13306,
-          "change_pct": -1.5,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             13513,
+            13306,
             13306
           ]
         },
         {
           "id": "beras-premium",
           "price": 15005,
-          "change_pct": -1.1,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             15178,
+            15005,
             15005
           ]
         },
         {
           "id": "cabai-rawit-merah",
           "price": 92375,
-          "change_pct": -0.7,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             93071,
+            92375,
             92375
           ]
         },
         {
           "id": "cabai-merah-keriting",
           "price": 89938,
-          "change_pct": -1.3,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             91143,
+            89938,
             89938
           ]
         },
         {
           "id": "cabai-merah-besar",
           "price": 82333,
-          "change_pct": 2.8,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             80077,
+            82333,
             82333
           ]
         },
         {
           "id": "bawang-merah",
           "price": 43250,
-          "change_pct": -1.1,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             43714,
+            43250,
             43250
           ]
         },
         {
           "id": "bawang-putih-bonggol",
           "price": 39875,
-          "change_pct": 0.4,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             39714,
+            39875,
             39875
           ]
         },
         {
           "id": "telur-ayam-ras",
           "price": 28813,
-          "change_pct": 1.1,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             28500,
+            28813,
             28813
           ]
         },
         {
           "id": "daging-ayam-ras",
           "price": 42500,
-          "change_pct": -1.2,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             43000,
+            42500,
             42500
           ]
         },
         {
           "id": "daging-sapi-murni",
           "price": 148571,
-          "change_pct": -0.2,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             148857,
+            148571,
             148571
           ]
         },
         {
           "id": "minyak-goreng",
           "price": 21688,
-          "change_pct": -0.7,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             21833,
+            21688,
             21688
           ]
         },
         {
           "id": "minyak-goreng-kemasan",
           "price": 22267,
-          "change_pct": -0.5,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             22375,
+            22267,
             22267
           ]
         },
@@ -359,26 +387,29 @@
           "status": "stabil",
           "history": [
             17220,
+            17220,
             17220
           ]
         },
         {
           "id": "gula-pasir",
           "price": 18900,
-          "change_pct": 0.8,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             18750,
+            18900,
             18900
           ]
         },
         {
           "id": "tepung-terigu-curah",
           "price": 11071,
-          "change_pct": 1.3,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             10933,
+            11071,
             11071
           ]
         },
@@ -388,6 +419,7 @@
           "change_pct": 0.0,
           "status": "stabil",
           "history": [
+            53615,
             53615,
             53615
           ]
@@ -400,130 +432,143 @@
         {
           "id": "beras-medium",
           "price": 13187,
-          "change_pct": -0.1,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             13194,
+            13187,
             13187
           ]
         },
         {
           "id": "beras-premium",
           "price": 15024,
-          "change_pct": 0.5,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             14954,
+            15024,
             15024
           ]
         },
         {
           "id": "cabai-rawit-merah",
           "price": 76646,
-          "change_pct": -0.6,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             77139,
+            76646,
             76646
           ]
         },
         {
           "id": "cabai-merah-keriting",
           "price": 79015,
-          "change_pct": -2.9,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             81408,
+            79015,
             79015
           ]
         },
         {
           "id": "cabai-merah-besar",
           "price": 84627,
-          "change_pct": -4.9,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             89031,
+            84627,
             84627
           ]
         },
         {
           "id": "bawang-merah",
           "price": 36187,
-          "change_pct": 1.0,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             35818,
+            36187,
             36187
           ]
         },
         {
           "id": "bawang-putih-bonggol",
           "price": 33209,
-          "change_pct": -1.0,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             33533,
+            33209,
             33209
           ]
         },
         {
           "id": "telur-ayam-ras",
           "price": 27943,
-          "change_pct": 0.3,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             27851,
+            27943,
             27943
           ]
         },
         {
           "id": "daging-ayam-ras",
           "price": 38806,
-          "change_pct": -0.2,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             38875,
+            38806,
             38806
           ]
         },
         {
           "id": "daging-sapi-murni",
           "price": 147132,
-          "change_pct": -0.2,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             147357,
+            147132,
             147132
           ]
         },
         {
           "id": "minyak-goreng",
           "price": 19509,
-          "change_pct": 0.1,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             19496,
+            19509,
             19509
           ]
         },
         {
           "id": "minyak-goreng-kemasan",
           "price": 21414,
-          "change_pct": 0.4,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             21329,
+            21414,
             21414
           ]
         },
         {
           "id": "minyakita",
           "price": 15722,
-          "change_pct": -0.8,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             15854,
+            15722,
             15722
           ]
         },
@@ -534,26 +579,29 @@
           "status": "stabil",
           "history": [
             19240,
+            19235,
             19235
           ]
         },
         {
           "id": "tepung-terigu-curah",
           "price": 9906,
-          "change_pct": -1.2,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             10026,
+            9906,
             9906
           ]
         },
         {
           "id": "ikan-kembung",
           "price": 47801,
-          "change_pct": -0.9,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             48230,
+            47801,
             47801
           ]
         }
@@ -565,160 +613,176 @@
         {
           "id": "beras-medium",
           "price": 13424,
-          "change_pct": 0.1,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             13404,
+            13424,
             13424
           ]
         },
         {
           "id": "beras-premium",
           "price": 15322,
-          "change_pct": 0.4,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             15268,
+            15322,
             15322
           ]
         },
         {
           "id": "cabai-rawit-merah",
           "price": 65065,
-          "change_pct": -1.3,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             65955,
+            65065,
             65065
           ]
         },
         {
           "id": "cabai-merah-keriting",
           "price": 67915,
-          "change_pct": -5.8,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             72123,
+            67915,
             67915
           ]
         },
         {
           "id": "cabai-merah-besar",
           "price": 64170,
-          "change_pct": -3.1,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             66241,
+            64170,
             64170
           ]
         },
         {
           "id": "bawang-merah",
           "price": 34915,
-          "change_pct": -1.4,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             35408,
+            34915,
             34915
           ]
         },
         {
           "id": "bawang-putih-bonggol",
           "price": 31754,
-          "change_pct": -0.1,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             31797,
+            31754,
             31754
           ]
         },
         {
           "id": "telur-ayam-ras",
           "price": 27547,
-          "change_pct": -0.5,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             27678,
+            27547,
             27547
           ]
         },
         {
           "id": "daging-ayam-ras",
           "price": 38597,
-          "change_pct": -2.2,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             39452,
+            38597,
             38597
           ]
         },
         {
           "id": "daging-sapi-murni",
           "price": 149365,
-          "change_pct": 1.5,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             147183,
+            149365,
             149365
           ]
         },
         {
           "id": "minyak-goreng",
           "price": 18875,
-          "change_pct": -1.3,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             19117,
+            18875,
             18875
           ]
         },
         {
           "id": "minyak-goreng-kemasan",
           "price": 21944,
-          "change_pct": 0.3,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             21873,
+            21944,
             21944
           ]
         },
         {
           "id": "minyakita",
           "price": 15921,
-          "change_pct": -0.2,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             15952,
+            15921,
             15921
           ]
         },
         {
           "id": "gula-pasir",
           "price": 18896,
-          "change_pct": 0.4,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             18823,
+            18896,
             18896
           ]
         },
         {
           "id": "tepung-terigu-curah",
           "price": 9521,
-          "change_pct": 0.3,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             9491,
+            9521,
             9521
           ]
         },
         {
           "id": "ikan-kembung",
           "price": 41482,
-          "change_pct": 2.8,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             40345,
+            41482,
             41482
           ]
         }
@@ -734,86 +798,95 @@
           "status": "stabil",
           "history": [
             13871,
+            13872,
             13872
           ]
         },
         {
           "id": "beras-premium",
           "price": 15591,
-          "change_pct": -0.2,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             15617,
+            15591,
             15591
           ]
         },
         {
           "id": "cabai-rawit-merah",
           "price": 62900,
-          "change_pct": -1.9,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             64150,
+            62900,
             62900
           ]
         },
         {
           "id": "cabai-merah-keriting",
           "price": 66750,
-          "change_pct": -10.2,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             74300,
+            66750,
             66750
           ]
         },
         {
           "id": "cabai-merah-besar",
           "price": 69167,
-          "change_pct": -0.7,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             69667,
+            69167,
             69167
           ]
         },
         {
           "id": "bawang-merah",
           "price": 36880,
-          "change_pct": 0.4,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             36741,
+            36880,
             36880
           ]
         },
         {
           "id": "bawang-putih-bonggol",
           "price": 31045,
-          "change_pct": -0.4,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             31167,
+            31045,
             31045
           ]
         },
         {
           "id": "telur-ayam-ras",
           "price": 28571,
-          "change_pct": -0.4,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             28696,
+            28571,
             28571
           ]
         },
         {
           "id": "daging-ayam-ras",
           "price": 37667,
-          "change_pct": -0.3,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             37778,
+            37667,
             37667
           ]
         },
@@ -824,46 +897,51 @@
           "status": "stabil",
           "history": [
             158750,
+            158750,
             158750
           ]
         },
         {
           "id": "minyak-goreng",
           "price": 18783,
-          "change_pct": 1.1,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             18584,
+            18783,
             18783
           ]
         },
         {
           "id": "minyak-goreng-kemasan",
           "price": 21432,
-          "change_pct": -1.2,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             21688,
+            21432,
             21432
           ]
         },
         {
           "id": "minyakita",
           "price": 16368,
-          "change_pct": -1.9,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             16680,
+            16368,
             16368
           ]
         },
         {
           "id": "gula-pasir",
           "price": 18696,
-          "change_pct": -1.8,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             19040,
+            18696,
             18696
           ]
         },
@@ -873,6 +951,7 @@
           "change_pct": 0.0,
           "status": "stabil",
           "history": [
+            10200,
             10200,
             10200
           ]
@@ -884,6 +963,7 @@
           "status": "stabil",
           "history": [
             48143,
+            48133,
             48133
           ]
         }
@@ -895,10 +975,11 @@
         {
           "id": "beras-medium",
           "price": 13134,
-          "change_pct": -0.2,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             13155,
+            13134,
             13134
           ]
         },
@@ -909,146 +990,161 @@
           "status": "stabil",
           "history": [
             15454,
+            15448,
             15448
           ]
         },
         {
           "id": "cabai-rawit-merah",
           "price": 64165,
-          "change_pct": -0.7,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             64640,
+            64165,
             64165
           ]
         },
         {
           "id": "cabai-merah-keriting",
           "price": 62353,
-          "change_pct": -0.8,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             62848,
+            62353,
             62353
           ]
         },
         {
           "id": "cabai-merah-besar",
           "price": 59875,
-          "change_pct": -0.5,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             60188,
+            59875,
             59875
           ]
         },
         {
           "id": "bawang-merah",
           "price": 32011,
-          "change_pct": -0.5,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             32167,
+            32011,
             32011
           ]
         },
         {
           "id": "bawang-putih-bonggol",
           "price": 28613,
-          "change_pct": -0.7,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             28819,
+            28613,
             28613
           ]
         },
         {
           "id": "telur-ayam-ras",
           "price": 26191,
-          "change_pct": -0.4,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             26290,
+            26191,
             26191
           ]
         },
         {
           "id": "daging-ayam-ras",
           "price": 35875,
-          "change_pct": -1.1,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             36263,
+            35875,
             35875
           ]
         },
         {
           "id": "daging-sapi-murni",
           "price": 138031,
-          "change_pct": 0.1,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             137915,
+            138031,
             138031
           ]
         },
         {
           "id": "minyak-goreng",
           "price": 19244,
-          "change_pct": -0.4,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             19318,
+            19244,
             19244
           ]
         },
         {
           "id": "minyak-goreng-kemasan",
           "price": 21796,
-          "change_pct": 0.4,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             21715,
+            21796,
             21796
           ]
         },
         {
           "id": "minyakita",
           "price": 16005,
-          "change_pct": -0.5,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             16078,
+            16005,
             16005
           ]
         },
         {
           "id": "gula-pasir",
           "price": 18588,
-          "change_pct": 0.4,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             18521,
+            18588,
             18588
           ]
         },
         {
           "id": "tepung-terigu-curah",
           "price": 10140,
-          "change_pct": 1.5,
-          "status": "naik",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             9995,
+            10140,
             10140
           ]
         },
         {
           "id": "ikan-kembung",
           "price": 37873,
-          "change_pct": -0.4,
-          "status": "turun",
+          "change_pct": 0.0,
+          "status": "stabil",
           "history": [
             38025,
+            37873,
             37873
           ]
         }
